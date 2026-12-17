@@ -14,6 +14,13 @@ on:
 
 jobs:
   build_and_test:
+    strategy:
+      matrix:
+        include:
+          - go-version-file: "go.work"
+          - go-version: "1.26"
+    env:
+      GOTOOLCHAIN: ${{ matrix.go-version && 'local' || 'auto' }}
     runs-on: ubuntu-latest
 
     services:
@@ -34,10 +41,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           check-latest: true
-          go-version-file: "go.work"
+          go-version-file: ${{ matrix.go-version-file }}
+          go-version: ${{ matrix.go-version }}
 
       - name: Display Go version
         run: go version
@@ -51,14 +59,14 @@ jobs:
   golangci-lint:
     runs-on: ubuntu-latest
     env:
-      GOLANGCI_LINT_VERSION: v2.11.4
+      GOLANGCI_LINT_VERSION: v2.16.0
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           check-latest: true
           go-version-file: "go.work"
